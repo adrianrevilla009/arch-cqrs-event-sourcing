@@ -15,12 +15,55 @@ Six small, isolated examples of CQRS and event sourcing on a tiny Orders domain:
 
 Each folder is its own Maven project; run the command from inside the folder.
 
+## Repository layout
+
+```
+.
+├── axon/                    # Axon Framework 4 aggregate
+├── cqrs-read-write-split/   # command side + event-fed read model
+├── event-store-handrolled/  # Postgres events table, optimistic concurrency
+├── projections-rebuild/     # checkpointed projection, catch-up and rebuild
+├── snapshots/               # snapshot every N events vs full replay
+├── upcasting/               # v1 -> v2 event lifting on read
+├── .gitignore
+└── LICENSE
+```
+
+Every folder has the same shape: `pom.xml`, one class in `src/main/java/lab`, one JUnit 5 test class in `src/test/java/lab`, and a `README.md` with goal, what it proves, trade-offs and when not to use it.
+
 ## Prerequisites
 
 - Java 21
 - Maven 3.8 or newer
 - Docker running (only for `event-store-handrolled`, which starts `postgres:16.4-alpine` through Testcontainers)
 
+## Run everything
+
+There is no parent POM, so loop over the folders:
+
+```bash
+for d in cqrs-read-write-split projections-rebuild snapshots upcasting axon event-store-handrolled; do
+  (cd "$d" && mvn -q test) || break
+done
+```
+
+`event-store-handrolled` is last because it is the only one that needs Docker. Expected test counts: 2 in each folder except `upcasting`, which has 3.
+
+## Concepts by folder
+
+| Concern | Where |
+| --- | --- |
+| Separate write and read models | `cqrs-read-write-split` |
+| Durable append-only storage and concurrent writers | `event-store-handrolled` |
+| Framework-managed aggregates | `axon` |
+| Derived views that can resume or be rebuilt | `projections-rebuild` |
+| Faster loading of long streams | `snapshots` |
+| Changing event schemas without rewriting history | `upcasting` |
+
 ## How to read it
 
 Start with `cqrs-read-write-split` for the basic idea, then `event-store-handrolled` to see what an event store is underneath. The remaining folders each isolate one concern and can be read in any order. Only the event store uses real infrastructure; the others are in memory, and Axon runs with its in-memory storage engine. No Spring Boot is used.
+
+## License
+
+MIT, see [`LICENSE`](./LICENSE).

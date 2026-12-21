@@ -6,6 +6,26 @@ An `Upcaster` that lifts stored v1 `OrderPlaced` events to the v2 shape when the
 
 Show how an event schema can change while old events stay untouched in storage: readers always get the current shape.
 
+## Prerequisites
+
+Java 21 and Maven 3.8+. No Docker or external services.
+
+## Layout
+
+```
+pom.xml                                   # Jackson databind 2.18.2, JUnit 5.11.4
+src/main/java/lab/Upcaster.java           # Stored, OrderPlacedV2, upcast, read, readAll
+src/test/java/lab/UpcasterTest.java       # v1 to v2, pass-through, mixed history
+```
+
+## Key types
+
+| Type | Role |
+| --- | --- |
+| `Stored` | `(type, version, json)` as kept in storage; never modified |
+| `OrderPlacedV2` | Current shape `(orderId, cents, currency)` |
+| `Upcaster` | `upcast` lifts a `Stored`, `read` returns the current record, `readAll` filters to `OrderPlaced` |
+
 ## Run it
 
 ```
@@ -31,3 +51,7 @@ Expected: `UpcasterTest` passes (3 tests, 0 failures); `mvn -B test` ends with `
 
 - When you can afford a one-off migration of the stored events and have no need to keep old bytes intact.
 - When the change is additive and a tolerant reader with default values covers it.
+
+## Related
+
+[`event-store-handrolled`](../event-store-handrolled) stores payloads as plain text, which is where a versioned shape like this would live; [`axon`](../axon) has its own upcaster mechanism, not used here. Back to the [repository overview](../README.md).

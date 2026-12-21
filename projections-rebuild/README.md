@@ -6,6 +6,26 @@ An in-memory event log and a spend-per-customer projection that keeps its own ch
 
 Show that a projection is disposable: it can catch up incrementally from where it stopped, or be dropped and replayed from the start of the log.
 
+## Prerequisites
+
+Java 21 and Maven 3.8+. No Docker or external services.
+
+## Layout
+
+```
+pom.xml                                       # JUnit 5.11.4 only, no other dependencies
+src/main/java/lab/Projections.java             # Event, Log, SpendProjection
+src/test/java/lab/ProjectionsTest.java         # incremental catch-up and rebuild
+```
+
+## Key types
+
+| Type | Role |
+| --- | --- |
+| `Event` | `(seq, customer, cents)` with a 1-based sequence number |
+| `Log` | In-memory append-only list; `after(seq)` returns events past a position |
+| `SpendProjection` | Spend per customer plus its own `checkpoint`; `catchUp` and `rebuild` |
+
 ## Run it
 
 ```
@@ -30,3 +50,7 @@ Expected: `ProjectionsTest` passes (2 tests, 0 failures); `mvn -B test` ends wit
 
 - When the projection is cheap to keep consistent in the same transaction as the write, a rebuild mechanism is unnecessary.
 - For very large logs, where you need parallel or blue-green rebuilds rather than a single in-process replay.
+
+## Related
+
+[`cqrs-read-write-split`](../cqrs-read-write-split) shows a view fed live by events; this folder shows how such a view recovers or is recreated from history. Back to the [repository overview](../README.md).

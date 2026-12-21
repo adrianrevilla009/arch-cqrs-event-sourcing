@@ -6,6 +6,26 @@ An Axon Framework 4.10.3 event-sourced `OrderAggregate`, tested with the Axon fi
 
 Show how Axon turns the hand-written pieces of event sourcing (decide, emit, rebuild state) into annotated handlers on one aggregate.
 
+## Prerequisites
+
+Java 21 and Maven 3.8+. No Docker or external services.
+
+## Layout
+
+```
+pom.xml                                   # axon-configuration + axon-test 4.10.3, JUnit 5.11.4
+src/main/java/lab/OrderAggregate.java     # aggregate, commands and events (nested records)
+src/test/java/lab/OrderAggregateTest.java # fixture test + real command bus test
+```
+
+## Key types
+
+| Type | Role |
+| --- | --- |
+| `PlaceOrder` / `ShipOrder` | Commands, routed by `@TargetAggregateIdentifier` |
+| `OrderPlaced` / `OrderShipped` | Events applied through `apply(...)` |
+| `OrderAggregate` | `@CommandHandler` decides, `@EventSourcingHandler` rebuilds `orderId` and `shipped` |
+
 ## Run it
 
 ```
@@ -31,3 +51,7 @@ Expected: `OrderAggregateTest` passes (2 tests, 0 failures); `mvn -B test` ends 
 
 - For a small service where a hand-rolled store, as in `event-store-handrolled`, is enough and you want no framework dependency.
 - When you cannot commit to Axon's conventions and its upgrade path between major versions.
+
+## Related
+
+[`event-store-handrolled`](../event-store-handrolled) is the same idea with the plumbing written by hand; [`cqrs-read-write-split`](../cqrs-read-write-split) shows the read side that Axon would feed through event processors. Back to the [repository overview](../README.md).

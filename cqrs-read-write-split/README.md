@@ -6,6 +6,27 @@ An in-memory Orders command side that emits events, and a revenue read model tha
 
 Show the CQRS split: the write side holds just enough state to accept or reject commands, and the read side is a separate view shaped for one query.
 
+## Prerequisites
+
+Java 21 and Maven 3.8+. No Docker or external services.
+
+## Layout
+
+```
+pom.xml                                   # JUnit 5.11.4 only, no other dependencies
+src/main/java/lab/Orders.java             # events, commands, CommandSide and RevenueView
+src/test/java/lab/OrdersTest.java         # read model via events; invalid commands emit nothing
+```
+
+## Key types
+
+| Type | Role |
+| --- | --- |
+| `PlaceOrder` / `ShipOrder` | Commands handled by `CommandSide` |
+| `Placed` / `Shipped` | Sealed `Event` types published to subscribers |
+| `CommandSide` | Write model: order id and shipped flag only |
+| `RevenueView` | Read model: shipped revenue per customer, updated by `on(Event)` |
+
 ## Run it
 
 ```
@@ -30,3 +51,7 @@ Expected: `OrdersTest` passes (2 tests, 0 failures); `mvn -B test` ends with `BU
 
 - For simple CRUD where one table serves both reads and writes, the split adds code with no benefit.
 - When reads must reflect a write immediately and there is no tolerance for lag, a single model is simpler.
+
+## Related
+
+Events here are not stored; [`event-store-handrolled`](../event-store-handrolled) shows storage and [`projections-rebuild`](../projections-rebuild) shows a read model that can be rebuilt from a log. Back to the [repository overview](../README.md).
